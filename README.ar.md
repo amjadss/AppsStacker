@@ -1,11 +1,11 @@
 <div dir="rtl">
 
-# Taskbar Stack
+# Apps Stacker
 
 [English](README.md) · **العربية**
 
-[![تحميل لويندوز](https://img.shields.io/badge/%D8%AA%D8%AD%D9%85%D9%8A%D9%84%20%D9%84%D9%88%D9%8A%D9%86%D8%AF%D9%88%D8%B2-TaskbarStack.exe-2ea44f?style=for-the-badge)](https://github.com/amjadss/TaskbarStack/releases/latest/download/TaskbarStack.exe)
-[![كل الإصدارات](https://img.shields.io/badge/%D9%83%D9%84%20%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1%D8%A7%D8%AA-555555?style=for-the-badge)](https://github.com/amjadss/TaskbarStack/releases/latest)
+[![تحميل لويندوز](https://img.shields.io/badge/%D8%AA%D8%AD%D9%85%D9%8A%D9%84%20%D9%84%D9%88%D9%8A%D9%86%D8%AF%D9%88%D8%B2-AppsStacker.exe-2ea44f?style=for-the-badge)](https://github.com/amjadss/AppsStacker/releases/latest/download/AppsStacker.exe)
+[![كل الإصدارات](https://img.shields.io/badge/%D9%83%D9%84%20%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1%D8%A7%D8%AA-555555?style=for-the-badge)](https://github.com/amjadss/AppsStacker/releases/latest)
 
 أيقونة واحدة في شريط مهام ويندوز تفتح نافذة صغيرة فيها التطبيقات اللي تختارها، مثل مجلدات الـ Dock في الماك.
 
@@ -46,16 +46,16 @@
 
 ## التثبيت
 
-1. نزّل [`TaskbarStack.exe`](https://github.com/amjadss/TaskbarStack/releases/latest/download/TaskbarStack.exe) من [آخر إصدار](https://github.com/amjadss/TaskbarStack/releases/latest).
+1. نزّل [`AppsStacker.exe`](https://github.com/amjadss/AppsStacker/releases/latest/download/AppsStacker.exe) من [آخر إصدار](https://github.com/amjadss/AppsStacker/releases/latest).
 2. شغّله واضغط **تثبيت**. إذا ظهرت رسالة "Windows protected your PC" اضغط **More info** ثم **Run anyway**: الملف غير موقّع رقمياً. يطلب ويندوز صلاحية المسؤول.
-3. يُثبَّت التطبيق في <code dir="ltr">C:\Program Files\TaskbarStack</code>، ويُضاف له اختصار في قائمة ابدأ، ثم يفتح.
+3. يُثبَّت التطبيق في <code dir="ltr">C:\Program Files\AppsStacker</code>، ويُضاف له اختصار في قائمة ابدأ، ثم يفتح.
 4. في أول تشغيل يطلب اسم أول مجموعة، وينشئها ويضيفها لشريط المهام.
 5. تفتح نافذة الاختصارات ومعها قائمة التطبيقات المثبتة: اختر تطبيقاتك ثم **إضافة** ثم **تم**.
 6. اسحب الأيقونة في شريط المهام للمكان اللي تبغاه.
 
 بعد التثبيت تقدر تحذف الملف اللي نزّلته.
 
-لو تبغى تبنيه بنفسك: نزّل الكود واضغط مرتين على `build.bat`، ويطلع لك نفس الملف `TaskbarStack.exe` باستخدام المترجم الموجود في ويندوز.
+لو تبغى تبنيه بنفسك: نزّل الكود واضغط مرتين على `build.bat`، ويطلع لك نفس الملف `AppsStacker.exe` باستخدام المترجم الموجود في ويندوز.
 
 ويندوز لا يعطي البرامج طريقة رسمية لتثبيت نفسها في شريط المهام، وبعض الإصدارات تمنع ذلك. لذلك تسحب واجهة الإعداد الاختصار إلى شريط المهام بنفسها، وتحرّك الماوس تلقائياً لثوانٍ. إذا لم ينجح ذلك، تعرض لك أيقونة تسحبها أنت إلى شريط المهام، وتكمل تلقائياً فور تثبيت الاختصار.
 
@@ -74,7 +74,7 @@
 
 ## إدارة المجموعات
 
-افتح **Taskbar Stack** من قائمة ابدأ لاستعراض كل مجموعاتك. من هناك تقدر:
+افتح **Apps Stacker** من قائمة ابدأ لاستعراض كل مجموعاتك. من هناك تقدر:
 
 - تنشئ مجموعة جديدة،
 - تفتح مجموعة،
@@ -88,15 +88,15 @@
 
 أي واحدة من هذه الطرق تحذف التطبيق وكل المجموعات وإعداداتها واختصاراتها:
 
-- **Uninstall Taskbar Stack** في قائمة ابدأ،
-- إعدادات ويندوز ثم التطبيقات ثم التطبيقات المثبتة ثم Taskbar Stack،
+- **Uninstall Apps Stacker** في قائمة ابدأ،
+- إعدادات ويندوز ثم التطبيقات ثم التطبيقات المثبتة ثم Apps Stacker،
 - رابط **إزالة التطبيق** في أسفل النافذة الرئيسية.
 
 التطبيقات المضافة للمجموعات لا تتأثر.
 
 ## أين تُحفظ الإعدادات
 
-البرنامج في <code dir="ltr">C:\Program Files\TaskbarStack</code>، وبرنامج اختصار كل مجموعة في <code dir="ltr">%LOCALAPPDATA%\TaskbarStack</code>، وقائمة كل مجموعة في <code dir="ltr">%APPDATA%\TaskbarStack\&lt;اسم المجموعة&gt;</code>، وفيه `config.txt` ومجلد `icons`. لو أيقونة تطبيق طلعت غلط، احذف ملفها من `icons` وتنسحب من جديد.
+البرنامج في <code dir="ltr">C:\Program Files\AppsStacker</code>، وبرنامج اختصار كل مجموعة في <code dir="ltr">%LOCALAPPDATA%\AppsStacker</code>، وقائمة كل مجموعة في <code dir="ltr">%APPDATA%\AppsStacker\&lt;اسم المجموعة&gt;</code>، وفيه `config.txt` ومجلد `icons`. لو أيقونة تطبيق طلعت غلط، احذف ملفها من `icons` وتنسحب من جديد.
 
 ## التقنية والمتطلبات
 

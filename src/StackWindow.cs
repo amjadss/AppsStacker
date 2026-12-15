@@ -10,12 +10,12 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-namespace TaskbarStack
+namespace AppsStacker
 {
     class StackWindow : Window
     {
         const double ShadowMargin = 16;
-        const string DragFormat = "TaskbarStackItem";
+        const string DragFormat = "AppsStackerItem";
 
         readonly Config cfg;
         readonly int anchorX, anchorY;   // where the mouse was when we started (physical pixels)

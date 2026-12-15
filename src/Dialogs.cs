@@ -6,7 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace TaskbarStack
+namespace AppsStacker
 {
     // Lets the user tick installed apps (desktop and Store) or browse for a file.
     class AppPicker : Window

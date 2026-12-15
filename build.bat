@@ -11,7 +11,7 @@ if not exist "%FW%\csc.exe" (
 )
 
 "%FW%\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 ^
-  /out:"TaskbarStack.exe" /win32icon:app.ico ^
+  /out:"AppsStacker.exe" /win32icon:app.ico ^
   /lib:"%FW%\WPF" ^
   /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll ^
   /r:System.Xaml.dll /r:System.Core.dll /r:Microsoft.CSharp.dll ^
@@ -22,6 +22,6 @@ if errorlevel 1 (
   echo BUILD FAILED - copy the messages above and send them back.
 ) else (
   echo.
-  echo Done: "TaskbarStack.exe" is ready in this folder.
+  echo Done: "AppsStacker.exe" is ready in this folder.
 )
 pause

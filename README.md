@@ -1,13 +1,13 @@
-# Taskbar Stack
+# Apps Stacker
 
 **English** · [العربية](README.ar.md)
 
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-TaskbarStack.exe-2ea44f?style=for-the-badge)](https://github.com/amjadss/TaskbarStack/releases/latest/download/TaskbarStack.exe)
-[![All releases](https://img.shields.io/badge/All%20releases-555555?style=for-the-badge)](https://github.com/amjadss/TaskbarStack/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-AppsStacker.exe-2ea44f?style=for-the-badge)](https://github.com/amjadss/AppsStacker/releases/latest/download/AppsStacker.exe)
+[![All releases](https://img.shields.io/badge/All%20releases-555555?style=for-the-badge)](https://github.com/amjadss/AppsStacker/releases/latest)
 
 One icon on the Windows taskbar that opens a small panel with the apps you choose, like the folder stacks in the macOS Dock.
 
-![Taskbar Stack running on Windows 11](docs/screenshot.png)
+![Apps Stacker running on Windows 11](docs/screenshot.png)
 
 ## The idea
 
@@ -44,16 +44,16 @@ The group name becomes editable, every app gets an × to remove it, and a tile a
 
 ## Installation
 
-1. Download [`TaskbarStack.exe`](https://github.com/amjadss/TaskbarStack/releases/latest/download/TaskbarStack.exe) from the [latest release](https://github.com/amjadss/TaskbarStack/releases/latest).
+1. Download [`AppsStacker.exe`](https://github.com/amjadss/AppsStacker/releases/latest/download/AppsStacker.exe) from the [latest release](https://github.com/amjadss/AppsStacker/releases/latest).
 2. Run it and click **Install**. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**: the file is not code-signed. Windows asks for administrator permission.
-3. The app is installed in `C:\Program Files\TaskbarStack`, gets a shortcut in the Start menu, and opens.
+3. The app is installed in `C:\Program Files\AppsStacker`, gets a shortcut in the Start menu, and opens.
 4. On first launch it asks for the name of your first group, creates it and adds it to the taskbar.
 5. The panel opens together with the list of installed apps: pick your apps, then **Add**, then **Done**.
 6. Drag the icon along the taskbar to where you want it.
 
 After installing, the downloaded file can be deleted.
 
-To build it yourself instead, download the source and double-click `build.bat`; it produces the same `TaskbarStack.exe` using the compiler that ships with Windows.
+To build it yourself instead, download the source and double-click `build.bat`; it produces the same `AppsStacker.exe` using the compiler that ships with Windows.
 
 Windows gives programs no official way to pin themselves to the taskbar, and some versions block it. Setup therefore drags the shortcut onto the taskbar for you, moving the mouse by itself for a couple of seconds. If that does not work, it shows an icon to drag onto the taskbar yourself and continues as soon as the shortcut is pinned.
 
@@ -72,7 +72,7 @@ The app supports English and Arabic. It follows the Windows display language aut
 
 ## Managing groups
 
-Open **Taskbar Stack** from the Start menu to see all your groups. From there you can:
+Open **Apps Stacker** from the Start menu to see all your groups. From there you can:
 
 - create a new group,
 - open a group,
@@ -86,15 +86,15 @@ If a deleted group's icon stays on the taskbar, right-click it and choose **Unpi
 
 Any of these removes the app, all groups, their settings and their shortcuts:
 
-- **Uninstall Taskbar Stack** in the Start menu,
-- Windows Settings, then Apps, then Installed apps, then Taskbar Stack,
+- **Uninstall Apps Stacker** in the Start menu,
+- Windows Settings, then Apps, then Installed apps, then Apps Stacker,
 - the **Uninstall** link at the bottom of the main window.
 
 The apps you added to groups are not affected.
 
 ## Where settings are stored
 
-The program is in `C:\Program Files\TaskbarStack`, each group's shortcut program is in `%LOCALAPPDATA%\TaskbarStack`, and each group's list is in `%APPDATA%\TaskbarStack\<group name>`, which holds `config.txt` and an `icons` folder. If an app's icon looks wrong, delete its file from `icons` and it is fetched again.
+The program is in `C:\Program Files\AppsStacker`, each group's shortcut program is in `%LOCALAPPDATA%\AppsStacker`, and each group's list is in `%APPDATA%\AppsStacker\<group name>`, which holds `config.txt` and an `icons` folder. If an app's icon looks wrong, delete its file from `icons` and it is fetched again.
 
 ## Technology and requirements
 

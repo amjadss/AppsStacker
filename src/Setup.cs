@@ -7,7 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace TaskbarStack
+namespace AppsStacker
 {
     static class Brand
     {
@@ -69,7 +69,7 @@ namespace TaskbarStack
             StackPanel sp = new StackPanel();
             sp.Orientation = Orientation.Horizontal;
             sp.Children.Add(Ui.Label(L.T("developed_by") + AppInfo.Developer + "  ·  ", 12, Ui.Dim));
-            sp.Children.Add(Link("github.com/amjadss/TaskbarStack", AppInfo.ProjectUrl));
+            sp.Children.Add(Link("github.com/amjadss/AppsStacker", AppInfo.ProjectUrl));
             return sp;
         }
     }

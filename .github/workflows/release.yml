@@ -1,4 +1,4 @@
-# Builds TaskbarStack.exe on Windows and attaches it to a GitHub release.
+# Builds AppsStacker.exe on Windows and attaches it to a GitHub release.
 # Runs when a release is published (GitHub: Releases, then "Draft a new release").
 # It can also be run by hand for an existing release, giving its tag.
 name: Release
@@ -29,10 +29,10 @@ jobs:
         shell: cmd
         run: |
           set FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319
-          "%FW%\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 /out:TaskbarStack.exe /win32icon:app.ico /lib:"%FW%\WPF" /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Xaml.dll /r:System.Core.dll /r:Microsoft.CSharp.dll src\*.cs
+          "%FW%\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 /out:AppsStacker.exe /win32icon:app.ico /lib:"%FW%\WPF" /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Xaml.dll /r:System.Core.dll /r:Microsoft.CSharp.dll src\*.cs
 
       - name: Attach to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" TaskbarStack.exe --clobber
+        run: gh release upload "$TAG" AppsStacker.exe --clobber

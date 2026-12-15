@@ -5,15 +5,15 @@ using System.Reflection;
 using System.Threading;
 using System.Windows;
 
-[assembly: AssemblyTitle("Taskbar Stack")]
+[assembly: AssemblyTitle("Apps Stacker")]
 [assembly: AssemblyDescription("One taskbar icon that opens the apps you choose")]
-[assembly: AssemblyProduct("Taskbar Stack")]
+[assembly: AssemblyProduct("Apps Stacker")]
 [assembly: AssemblyCompany("Amjad Alsulaimani")]
-[assembly: AssemblyCopyright("Developed by Amjad Alsulaimani - github.com/amjadss/TaskbarStack")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyCopyright("Developed by Amjad Alsulaimani - github.com/amjadss/AppsStacker")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
-namespace TaskbarStack
+namespace AppsStacker
 {
     static class Program
     {
@@ -67,7 +67,7 @@ namespace TaskbarStack
                 Run(new ManagerWindow(exe));
                 return 0;
             }
-            bool isGroup = Installer.IsGroupCopy(exe) || (name != "TaskbarStack" && File.Exists(cfg.ConfigPath));
+            bool isGroup = Installer.IsGroupCopy(exe) || (name != "AppsStacker" && File.Exists(cfg.ConfigPath));
             if (!isGroup)
             {
                 // A fresh download: offer to install it.
@@ -80,7 +80,7 @@ namespace TaskbarStack
             if (!openPicker && ClosedJustBeforeStart()) return 0;
 
             bool created;
-            Mutex mutex = new Mutex(true, "TaskbarStack_" + cfg.Group, out created);
+            Mutex mutex = new Mutex(true, "AppsStacker_" + cfg.Group, out created);
             if (!created) return 0;
 
             Native.POINT p;
@@ -100,7 +100,7 @@ namespace TaskbarStack
                 // Program Files needs administrator rights, and a running program cannot delete
                 // itself: a temporary copy does it once this process has exited. Ask first, so
                 // that declining the prompt leaves everything untouched.
-                string temp = Path.Combine(Path.GetTempPath(), "TaskbarStack-uninstall.exe");
+                string temp = Path.Combine(Path.GetTempPath(), "AppsStacker-uninstall.exe");
                 bool started = false;
                 try
                 {

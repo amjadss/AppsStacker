@@ -8,7 +8,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 
-namespace TaskbarStack
+namespace AppsStacker
 {
     static class Native
     {

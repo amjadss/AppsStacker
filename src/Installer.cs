@@ -6,14 +6,14 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace TaskbarStack
+namespace AppsStacker
 {
     static class AppInfo
     {
-        public const string Name = "Taskbar Stack";
+        public const string Name = "Apps Stacker";
         public static string Developer { get { return L.T("dev_name"); } }
         public const string DeveloperUrl = "https://github.com/amjadss";
-        public const string ProjectUrl = "https://github.com/amjadss/TaskbarStack";
+        public const string ProjectUrl = "https://github.com/amjadss/AppsStacker";
 
         public static string VersionText
         {
@@ -103,7 +103,7 @@ namespace TaskbarStack
             get
             {
                 return Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TaskbarStack");
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AppsStacker");
             }
         }
 
@@ -333,23 +333,23 @@ namespace TaskbarStack
 
         // ---------- the program itself: Program Files, Start menu, Windows' list of apps ----------
 
-        const string UninstallKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TaskbarStack";
+        const string UninstallKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AppsStacker";
 
         public static string ProgramDir
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "TaskbarStack"); }
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AppsStacker"); }
         }
 
-        public static string MainExe { get { return Path.Combine(ProgramDir, "TaskbarStack.exe"); } }
+        public static string MainExe { get { return Path.Combine(ProgramDir, "AppsStacker.exe"); } }
 
         static string DataDir
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TaskbarStack"); }
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AppsStacker"); }
         }
 
         static string ProgramsMenu { get { return Environment.GetFolderPath(Environment.SpecialFolder.Programs); } }
-        static string MainLink { get { return Path.Combine(ProgramsMenu, "Taskbar Stack.lnk"); } }
-        static string UninstallLink { get { return Path.Combine(ProgramsMenu, "Uninstall Taskbar Stack.lnk"); } }
+        static string MainLink { get { return Path.Combine(ProgramsMenu, "Apps Stacker.lnk"); } }
+        static string UninstallLink { get { return Path.Combine(ProgramsMenu, "Uninstall Apps Stacker.lnk"); } }
 
         static bool SamePath(string a, string b)
         {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace TaskbarStack
+namespace AppsStacker
 {
     class AppItem
     {
@@ -27,7 +27,7 @@ namespace TaskbarStack
             get
             {
                 string root = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-                return Path.Combine(Path.Combine(root, "TaskbarStack"), Group);
+                return Path.Combine(Path.Combine(root, "AppsStacker"), Group);
             }
         }
 

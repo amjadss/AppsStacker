@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 
-namespace TaskbarStack
+namespace AppsStacker
 {
     // Interface text in Arabic and English. The choice is shared by every shortcut:
     // "auto" follows the Windows display language, "ar" and "en" force one.
@@ -41,7 +41,7 @@ namespace TaskbarStack
             { "icon_changed", new string[] { "تم تغيير الأيقونة. تظهر بعد إعادة تشغيل Windows Explorer.\n\nتبغى أعيد تشغيله الآن؟ (شريط المهام يختفي ثواني ويرجع)", "The icon was changed. It appears after Windows Explorer restarts.\n\nRestart it now? (The taskbar disappears for a few seconds.)" } },
             { "add_app", new string[] { "إضافة تطبيق", "Add app" } },
             { "developed_by", new string[] { "تطوير: ", "Developed by " } },
-            { "welcome_title", new string[] { "مرحباً بك في Taskbar Stack", "Welcome to Taskbar Stack" } },
+            { "welcome_title", new string[] { "مرحباً بك في Apps Stacker", "Welcome to Apps Stacker" } },
             { "welcome_text", new string[] { "اجمع تطبيقاتك في أيقونة واحدة على شريط المهام. اختر اسماً للاختصار، وسيتم إنشاؤه وإضافته لشريط المهام.", "Group your apps behind a single taskbar icon. Choose a name for the shortcut; it will be created and added to the taskbar." } },
             { "shortcut_name", new string[] { "اسم الاختصار", "Shortcut name" } },
             { "create_pin", new string[] { "إنشاء وإضافة لشريط المهام", "Create and add to taskbar" } },
@@ -59,7 +59,7 @@ namespace TaskbarStack
             { "about_text", new string[] { "أيقونة واحدة في شريط المهام تجمع التطبيقات التي تختارها.", "One taskbar icon that opens the apps you choose." } },
             { "close", new string[] { "إغلاق", "Close" } },
             { "dev_name", new string[] { "أمجد السليماني", "Amjad Alsulaimani" } },
-            { "install_title", new string[] { "تثبيت Taskbar Stack", "Install Taskbar Stack" } },
+            { "install_title", new string[] { "تثبيت Apps Stacker", "Install Apps Stacker" } },
             { "install_text", new string[] { "سيُثبَّت التطبيق في Program Files ويُضاف له اختصار في قائمة ابدأ، ثم يُفتح لإنشاء أول مجموعة. سيطلب ويندوز صلاحية المسؤول.", "The app will be installed in Program Files with a shortcut in the Start menu, then opened so you can create your first group. Windows will ask for administrator permission." } },
             { "install_update_text", new string[] { "يوجد إصدار مثبّت. سيُستبدل بهذا الإصدار وتبقى مجموعاتك كما هي. سيطلب ويندوز صلاحية المسؤول.", "A version is already installed. It will be replaced by this one and your groups are kept. Windows will ask for administrator permission." } },
             { "install", new string[] { "تثبيت", "Install" } },
@@ -75,9 +75,9 @@ namespace TaskbarStack
             { "delete_group_confirm", new string[] { "حذف المجموعة \"{0}\"؟\n\nيُحذف اختصارها وقائمة تطبيقاتها. التطبيقات نفسها لا تتأثر.", "Delete the group \"{0}\"?\n\nIts shortcut and its list of apps are removed. The apps themselves are not affected." } },
             { "unpin_hint", new string[] { "بقيت أيقونة المجموعة في شريط المهام. اضغط عليها بالزر الأيمن واختر Unpin from taskbar.", "The group's icon is still on the taskbar. Right-click it and choose Unpin from taskbar." } },
             { "uninstall", new string[] { "إزالة التطبيق", "Uninstall" } },
-            { "uninstall_confirm", new string[] { "إزالة Taskbar Stack من هذا الجهاز؟\n\nسيُحذف التطبيق وكل المجموعات وإعداداتها واختصاراتها. التطبيقات المضافة للمجموعات لا تتأثر.", "Remove Taskbar Stack from this computer?\n\nThe app, all groups, their settings and their shortcuts are deleted. The apps you added to groups are not affected." } },
+            { "uninstall_confirm", new string[] { "إزالة Apps Stacker من هذا الجهاز؟\n\nسيُحذف التطبيق وكل المجموعات وإعداداتها واختصاراتها. التطبيقات المضافة للمجموعات لا تتأثر.", "Remove Apps Stacker from this computer?\n\nThe app, all groups, their settings and their shortcuts are deleted. The apps you added to groups are not affected." } },
             { "uninstall_cancelled", new string[] { "لم تتم الإزالة لأن طلب الصلاحية لم يُقبل. لم يُحذف شيء.", "Nothing was removed because the permission request was not approved." } },
-            { "uninstall_done", new string[] { "تمت إزالة Taskbar Stack.\n\nإذا بقيت أيقونة في شريط المهام، اضغط عليها بالزر الأيمن واختر Unpin from taskbar.", "Taskbar Stack was removed.\n\nIf an icon is still on the taskbar, right-click it and choose Unpin from taskbar." } },
+            { "uninstall_done", new string[] { "تمت إزالة Apps Stacker.\n\nإذا بقيت أيقونة في شريط المهام، اضغط عليها بالزر الأيمن واختر Unpin from taskbar.", "Apps Stacker was removed.\n\nIf an icon is still on the taskbar, right-click it and choose Unpin from taskbar." } },
             { "menu_manage", new string[] { "إدارة المجموعات…", "Manage groups…" } },
             { "menu_delete_group", new string[] { "حذف هذه المجموعة…", "Delete this group…" } },
             { "language", new string[] { "اللغة: ", "Language: " } },
@@ -92,7 +92,7 @@ namespace TaskbarStack
             get
             {
                 string root = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-                return Path.Combine(Path.Combine(root, "TaskbarStack"), "settings.txt");
+                return Path.Combine(Path.Combine(root, "AppsStacker"), "settings.txt");
             }
         }
 

@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-namespace TaskbarStack
+namespace AppsStacker
 {
     // Shown when the downloaded program is run: installs it into Program Files,
     // adds it to the Start menu and opens the installed copy.
