@@ -1,0 +1,281 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace TaskbarStack
+{
+    static class Brand
+    {
+        // The four-square mark used as the app icon.
+        public static FrameworkElement Logo(double size)
+        {
+            Grid g = new Grid();
+            g.Width = size;
+            g.Height = size;
+            g.FlowDirection = FlowDirection.LeftToRight;
+            Border plate = new Border();
+            plate.CornerRadius = new CornerRadius(size * 0.22);
+            plate.Background = Ui.Hover;
+            g.Children.Add(plate);
+
+            string[] colors = { "#19B88C", "#E8855C", "#5B93FF", "#B98CF5" };
+            double cell = size * 0.26, gap = size * 0.07, start = (size - 2 * cell - gap) / 2;
+            Canvas c = new Canvas();
+            for (int i = 0; i < 4; i++)
+            {
+                Border sq = new Border();
+                sq.Width = cell;
+                sq.Height = cell;
+                sq.CornerRadius = new CornerRadius(cell * 0.25);
+                sq.Background = Ui.B(colors[i]);
+                Canvas.SetLeft(sq, start + (i % 2) * (cell + gap));
+                Canvas.SetTop(sq, start + (i / 2) * (cell + gap));
+                c.Children.Add(sq);
+            }
+            g.Children.Add(c);
+            return g;
+        }
+
+        public static TextBlock Link(string text, string url)
+        {
+            TextBlock t = Ui.Label(text, 12, Ui.Accent);
+            t.TextDecorations = TextDecorations.Underline;
+            t.Cursor = Cursors.Hand;
+            t.FlowDirection = FlowDirection.LeftToRight;
+            Ui.Clickable(t, delegate
+            {
+                try { Process.Start(url); } catch { }
+            });
+            return t;
+        }
+
+        public static FrameworkElement DeveloperLine()
+        {
+            StackPanel sp = new StackPanel();
+            sp.Orientation = Orientation.Horizontal;
+            sp.Children.Add(Ui.Label("تطوير: " + AppInfo.Developer + "  ·  ", 12, Ui.Dim));
+            sp.Children.Add(Link("github.com/amjadss/TaskbarStack", AppInfo.ProjectUrl));
+            return sp;
+        }
+    }
+
+    // First run: asks for the shortcut's name, creates it, puts it on the taskbar,
+    // then hands over to the new shortcut so the user can pick its apps.
+    class SetupWindow : Window
+    {
+        readonly string selfExe;
+        readonly StackPanel root = new StackPanel();
+        TextBox nameBox;
+        TextBlock status;
+        bool working;
+
+        public SetupWindow(string exe)
+        {
+            selfExe = exe;
+            Title = AppInfo.Name;
+            Width = 460;
+            SizeToContent = SizeToContent.Height;
+            Background = Ui.Card;
+            FontFamily = Ui.Font;
+            ResizeMode = ResizeMode.NoResize;
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            UseLayoutRounding = true;
+
+            root.Margin = new Thickness(24);
+            root.FlowDirection = FlowDirection.RightToLeft;
+            Content = root;
+            ShowNameStep();
+        }
+
+        void Header(string title, string text)
+        {
+            root.Children.Clear();
+            FrameworkElement logo = Brand.Logo(56);
+            logo.HorizontalAlignment = HorizontalAlignment.Left;
+            root.Children.Add(logo);
+
+            TextBlock h = Ui.Label(title, 20, Ui.Text);
+            h.FontWeight = FontWeights.SemiBold;
+            h.Margin = new Thickness(0, 16, 0, 6);
+            root.Children.Add(h);
+
+            TextBlock p = Ui.Label(text, 13, Ui.Dim);
+            p.TextWrapping = TextWrapping.Wrap;
+            p.LineHeight = 21;
+            root.Children.Add(p);
+        }
+
+        void Footer()
+        {
+            Border line = Ui.Separator();
+            line.Margin = new Thickness(0, 20, 0, 12);
+            root.Children.Add(line);
+            root.Children.Add(Brand.DeveloperLine());
+        }
+
+        void ShowNameStep()
+        {
+            Header("مرحباً بك في Taskbar Stack",
+                "اجمع تطبيقاتك في أيقونة واحدة على شريط المهام. اختر اسماً للاختصار، وسيتم إنشاؤه وإضافته لشريط المهام.");
+
+            TextBlock label = Ui.Label("اسم الاختصار", 13, Ui.Text);
+            label.Margin = new Thickness(0, 20, 0, 6);
+            root.Children.Add(label);
+
+            nameBox = Ui.Input("AI Apps");
+            nameBox.Height = 36;
+            nameBox.MaxLength = 40;
+            root.Children.Add(nameBox);
+
+            status = Ui.Label("", 12, Ui.Dim);
+            status.TextWrapping = TextWrapping.Wrap;
+            status.Margin = new Thickness(0, 8, 0, 0);
+            status.MinHeight = 18;
+            root.Children.Add(status);
+
+            Border go = Ui.TextButton("إنشاء وإضافة لشريط المهام", true, Create);
+            go.Height = 36;
+            go.Margin = new Thickness(0, 12, 0, 0);
+            root.Children.Add(go);
+            Footer();
+
+            Loaded += delegate { nameBox.Focus(); nameBox.SelectAll(); };
+            KeyDown += delegate(object s, KeyEventArgs e)
+            {
+                if (e.Key == Key.Enter && nameBox != null) Create();
+            };
+        }
+
+        void Create()
+        {
+            if (working || nameBox == null) return;
+            string name = Installer.CleanName(nameBox.Text);
+            if (name.Length == 0)
+            {
+                status.Text = "اكتب اسماً للاختصار.";
+                return;
+            }
+            string dest = Installer.ExeFor(name);
+            if (File.Exists(dest))
+            {
+                status.Text = "يوجد اختصار بهذا الاسم. اختر اسماً آخر.";
+                return;
+            }
+
+            working = true;
+            nameBox.IsEnabled = false;
+            status.Text = "جاري إنشاء الاختصار وإضافته لشريط المهام…";
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+            {
+                try
+                {
+                    Installer.Install(name, selfExe);
+                }
+                catch (Exception ex)
+                {
+                    working = false;
+                    nameBox.IsEnabled = true;
+                    status.Text = "تعذّر إنشاء الاختصار: " + ex.Message;
+                    return;
+                }
+
+                if (Installer.TryPin(selfExe, Installer.StartMenuLink(name), dest))
+                {
+                    OpenGroup(dest);
+                    Close();
+                }
+                else
+                {
+                    ShowManualStep(name, dest);
+                }
+            }));
+        }
+
+        // Windows refused the automatic pin: one right-click is left to the user.
+        void ShowManualStep(string name, string dest)
+        {
+            nameBox = null;
+            Header("بقيت خطوة واحدة",
+                "تم إنشاء \"" + name + "\"، لكن ويندوز منع إضافته لشريط المهام تلقائياً.\n\n" +
+                "اضغط \"افتح مكان الملف\"، ثم اضغط على الملف المحدد بالزر الأيمن واختر Pin to taskbar " +
+                "(في ويندوز 11 اختر Show more options أولاً). بعدها اضغط \"متابعة\" لاختيار تطبيقاتك.");
+
+            DockPanel buttons = new DockPanel();
+            buttons.LastChildFill = false;
+            buttons.Margin = new Thickness(0, 20, 0, 0);
+            Border open = Ui.TextButton("افتح مكان الملف", true, delegate
+            {
+                try { Process.Start("explorer.exe", "/select,\"" + dest + "\""); } catch { }
+            });
+            open.Height = 36;
+            DockPanel.SetDock(open, Dock.Left);
+            buttons.Children.Add(open);
+            Border next = Ui.TextButton("متابعة", false, delegate { OpenGroup(dest); Close(); });
+            next.Height = 36;
+            next.Margin = new Thickness(8, 0, 0, 0);
+            DockPanel.SetDock(next, Dock.Left);
+            buttons.Children.Add(next);
+            root.Children.Add(buttons);
+            Footer();
+        }
+
+        static void OpenGroup(string dest)
+        {
+            try { Process.Start(dest, "--setup"); } catch { }
+        }
+    }
+
+    class AboutWindow : Window
+    {
+        public AboutWindow()
+        {
+            Title = "حول التطبيق";
+            Width = 380;
+            SizeToContent = SizeToContent.Height;
+            Background = Ui.Card;
+            FontFamily = Ui.Font;
+            ShowInTaskbar = false;
+            Topmost = true;
+            ResizeMode = ResizeMode.NoResize;
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            UseLayoutRounding = true;
+
+            StackPanel sp = new StackPanel();
+            sp.Margin = new Thickness(24);
+            sp.FlowDirection = FlowDirection.RightToLeft;
+
+            FrameworkElement logo = Brand.Logo(48);
+            logo.HorizontalAlignment = HorizontalAlignment.Left;
+            sp.Children.Add(logo);
+
+            TextBlock name = Ui.Label(AppInfo.Name, 18, Ui.Text);
+            name.FontWeight = FontWeights.SemiBold;
+            name.Margin = new Thickness(0, 14, 0, 2);
+            sp.Children.Add(name);
+            sp.Children.Add(Ui.Label("الإصدار " + AppInfo.VersionText, 12, Ui.Dim));
+
+            TextBlock about = Ui.Label("أيقونة واحدة في شريط المهام تجمع التطبيقات التي تختارها.", 13, Ui.Text);
+            about.TextWrapping = TextWrapping.Wrap;
+            about.Margin = new Thickness(0, 14, 0, 14);
+            sp.Children.Add(about);
+
+            sp.Children.Add(Brand.DeveloperLine());
+
+            Border close = Ui.TextButton("إغلاق", false, delegate { Close(); });
+            close.HorizontalAlignment = HorizontalAlignment.Right;
+            close.Margin = new Thickness(0, 20, 0, 0);
+            sp.Children.Add(close);
+            Content = sp;
+
+            KeyDown += delegate(object s, KeyEventArgs e)
+            {
+                if (e.Key == Key.Escape) Close();
+            };
+        }
+    }
+}

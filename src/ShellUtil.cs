@@ -197,9 +197,7 @@ namespace TaskbarStack
             bool found = false;
             try
             {
-                string dir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar");
+                string dir = Installer.PinnedDir;
                 if (!Directory.Exists(dir)) return false;
                 dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
                 foreach (string lnk in Directory.GetFiles(dir, "*.lnk"))

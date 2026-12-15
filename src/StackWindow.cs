@@ -30,7 +30,7 @@ namespace TaskbarStack
         Point dragStart;
         AppItem dragItem;
 
-        public StackWindow(Config config, int cursorX, int cursorY, string exe)
+        public StackWindow(Config config, int cursorX, int cursorY, string exe, bool openPicker)
         {
             cfg = config;
             anchorX = cursorX;
@@ -65,7 +65,13 @@ namespace TaskbarStack
 
             Render();
 
-            Loaded += delegate { Reposition(); Activate(); };
+            Loaded += delegate
+            {
+                Reposition();
+                Activate();
+                // Straight after setup: go directly to choosing the apps.
+                if (openPicker) Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(AddApps));
+            };
             SizeChanged += delegate { Reposition(); };
             Closing += delegate { closing = true; };
             Deactivated += delegate
@@ -461,6 +467,7 @@ namespace TaskbarStack
             sp.Children.Add(Ui.MenuRow("حجم الأيقونات: " + sizeName, false, delegate { CloseMenu(); CycleIconSize(); }));
             sp.Children.Add(Ui.Separator());
             sp.Children.Add(Ui.MenuRow("إنشاء مجموعة جديدة…", false, delegate { CloseMenu(); NewGroup(); }));
+            sp.Children.Add(Ui.MenuRow("حول التطبيق", false, delegate { CloseMenu(); ShowAbout(); }));
 
             Border card = new Border();
             card.Margin = new Thickness(12);
@@ -648,33 +655,28 @@ namespace TaskbarStack
             }
         }
 
+        // A new group goes through the same setup window as the first one.
         void NewGroup()
+        {
+            try { Process.Start(exePath, "--new"); }
+            catch (Exception ex)
+            {
+                busy++;
+                MessageBox.Show(this, ex.Message, cfg.Name);
+                busy--;
+                return;
+            }
+            SafeClose();
+        }
+
+        void ShowAbout()
         {
             busy++;
             try
             {
-                InputBox box = new InputBox("مجموعة جديدة", "اسم المجموعة الجديدة:", "");
-                box.Owner = this;
-                if (box.ShowDialog() != true) return;
-                string name = box.Value;
-                foreach (char ch in Path.GetInvalidFileNameChars()) name = name.Replace(ch.ToString(), "");
-                name = name.Trim();
-                if (name.Length == 0) return;
-                string dest = Path.Combine(Path.GetDirectoryName(exePath), name + ".exe");
-                if (File.Exists(dest))
-                {
-                    MessageBox.Show(this, "فيه مجموعة بنفس الاسم.", cfg.Name);
-                    return;
-                }
-                File.Copy(exePath, dest);
-                Process.Start("explorer.exe", "/select,\"" + dest + "\"");
-                MessageBox.Show(this,
-                    "تم إنشاء \"" + name + "\".\n\nاضغط عليه بالزر اليمين واختر Pin to taskbar، ثم افتحه وأضف تطبيقاته.",
-                    cfg.Name);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, ex.Message, cfg.Name);
+                AboutWindow about = new AboutWindow();
+                about.Owner = this;
+                about.ShowDialog();
             }
             finally
             {
