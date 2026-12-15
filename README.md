@@ -15,11 +15,11 @@ The taskbar fills up quickly, especially with the growing number of AI apps. Ins
 - Clicking an app opens it normally and closes the panel.
 - You can create several groups, each with its own icon and its own list.
 
-![The taskbar before and after](docs/design-before-after.png)
+![The taskbar before and after](docs/design-before-after.en.png)
 
 ## Designs
 
-These are the early designs the app was built from. Their icons are coloured letter tiles used as placeholders, and their interface text is shown in Arabic; the real app shows each program's own icon.
+These are the early designs the app was built from. Their icons are coloured letter tiles used as placeholders; the real app shows each program's own icon.
 
 ### Grid view
 
@@ -37,7 +37,7 @@ The same panel, narrower: one app per row with a small icon and its name.
 
 The group name becomes editable, every app gets an × to remove it, and a tile adds a new app. Next to it is the ⋯ menu.
 
-![Editing and adding](docs/design-edit.png)
+![Editing and adding](docs/design-edit.en.png)
 
 ## Installation
 
