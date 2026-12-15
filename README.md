@@ -41,14 +41,16 @@ The group name becomes editable, every app gets an × to remove it, and a tile a
 
 ## Installation
 
-1. Download the project and double-click `build.bat`. It produces `TaskbarStack.exe` in the same folder.
-2. Run `TaskbarStack.exe` and click **Install**. Windows asks for administrator permission.
+1. Download [`TaskbarStack.exe`](https://github.com/amjadss/TaskbarStack/releases/latest/download/TaskbarStack.exe) from the [latest release](https://github.com/amjadss/TaskbarStack/releases/latest).
+2. Run it and click **Install**. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**: the file is not code-signed. Windows asks for administrator permission.
 3. The app is installed in `C:\Program Files\TaskbarStack`, gets a shortcut in the Start menu, and opens.
 4. On first launch it asks for the name of your first group, creates it and adds it to the taskbar.
 5. The panel opens together with the list of installed apps: pick your apps, then **Add**, then **Done**.
 6. Drag the icon along the taskbar to where you want it.
 
-After installing, the download folder can be deleted.
+After installing, the downloaded file can be deleted.
+
+To build it yourself instead, download the source and double-click `build.bat`; it produces the same `TaskbarStack.exe` using the compiler that ships with Windows.
 
 Windows gives programs no official way to pin themselves to the taskbar, and some versions block it. Setup therefore drags the shortcut onto the taskbar for you, moving the mouse by itself for a couple of seconds. If that does not work, it shows an icon to drag onto the taskbar yourself and continues as soon as the shortcut is pinned.
 
@@ -95,7 +97,7 @@ The program is in `C:\Program Files\TaskbarStack`, each group's shortcut program
 
 - Windows 10 or 11.
 - Written in C# with WPF on .NET Framework 4.8.
-- Nothing to install: it uses the .NET Framework and the compiler that ship with Windows.
+- No prerequisites: it runs on the .NET Framework that ships with Windows.
 - No internet access and nothing running in the background: it opens on click and closes after you choose.
 
 ## Developer

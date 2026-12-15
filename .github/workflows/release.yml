@@ -1,0 +1,35 @@
+# Builds TaskbarStack.exe on Windows and attaches it to a GitHub release.
+# Runs when a version tag (v1.2.0, ...) is pushed.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        shell: cmd
+        run: |
+          set FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319
+          "%FW%\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 /out:TaskbarStack.exe /win32icon:app.ico /lib:"%FW%\WPF" /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Xaml.dll /r:System.Core.dll /r:Microsoft.CSharp.dll src\*.cs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TaskbarStack
+          path: TaskbarStack.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" TaskbarStack.exe --title "Taskbar Stack $GITHUB_REF_NAME" --generate-notes
