@@ -54,6 +54,16 @@ namespace TaskbarStack
             return t;
         }
 
+        // A text link that runs an action.
+        public static TextBlock Action(string text, Action action)
+        {
+            TextBlock t = Ui.Label(text, 12, Ui.Accent);
+            t.TextDecorations = TextDecorations.Underline;
+            t.Cursor = Cursors.Hand;
+            Ui.Clickable(t, action);
+            return t;
+        }
+
         public static FrameworkElement DeveloperLine()
         {
             StackPanel sp = new StackPanel();

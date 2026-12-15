@@ -468,6 +468,9 @@ namespace TaskbarStack
             sp.Children.Add(Ui.Separator());
             sp.Children.Add(Ui.MenuRow(L.T("language") + L.PrefName, false, delegate { CloseMenu(); CycleLanguage(); }));
             sp.Children.Add(Ui.MenuRow(L.T("menu_new"), false, delegate { CloseMenu(); NewGroup(); }));
+            if (File.Exists(Installer.MainExe))
+                sp.Children.Add(Ui.MenuRow(L.T("menu_manage"), false, delegate { CloseMenu(); ManageGroups(); }));
+            sp.Children.Add(Ui.MenuRow(L.T("menu_delete_group"), false, delegate { CloseMenu(); DeleteThisGroup(); }));
             sp.Children.Add(Ui.MenuRow(L.T("menu_about"), false, delegate { CloseMenu(); ShowAbout(); }));
 
             Border card = new Border();
@@ -673,6 +676,37 @@ namespace TaskbarStack
                 busy--;
                 return;
             }
+            SafeClose();
+        }
+
+        void ManageGroups()
+        {
+            try { Process.Start(Installer.MainExe); } catch { }
+            SafeClose();
+        }
+
+        void DeleteThisGroup()
+        {
+            busy++;
+            try
+            {
+                MessageBoxResult r = MessageBox.Show(this, string.Format(L.T("delete_group_confirm"), cfg.Name),
+                    cfg.Name, MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (r != MessageBoxResult.Yes) return;
+                Program.GroupDeleted = true;
+                if (Installer.DeleteGroup(cfg.Group, exePath, true))
+                    MessageBox.Show(this, L.T("unpin_hint"), cfg.Name);
+            }
+            finally
+            {
+                busy--;
+            }
+            if (!Program.GroupDeleted)
+            {
+                Activate();
+                return;
+            }
+            Installer.DeleteLater(exePath);
             SafeClose();
         }
 

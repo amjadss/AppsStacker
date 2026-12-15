@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -10,7 +11,7 @@ namespace TaskbarStack
     static class AppInfo
     {
         public const string Name = "Taskbar Stack";
-        public const string Developer = "Amjad";
+        public static string Developer { get { return L.T("dev_name"); } }
         public const string DeveloperUrl = "https://github.com/amjadss";
         public const string ProjectUrl = "https://github.com/amjadss/TaskbarStack";
 
@@ -97,7 +98,7 @@ namespace TaskbarStack
         [DllImport("kernel32.dll")]
         static extern int SetErrorMode(int mode);
 
-        public static string InstallDir
+        public static string GroupsDir
         {
             get
             {
@@ -118,7 +119,7 @@ namespace TaskbarStack
 
         public static string ExeFor(string name)
         {
-            return Path.Combine(InstallDir, name + ".exe");
+            return Path.Combine(GroupsDir, name + ".exe");
         }
 
         public static string StartMenuLink(string name)
@@ -133,12 +134,12 @@ namespace TaskbarStack
             return name.Trim().TrimEnd('.');
         }
 
-        public static bool IsInstalledCopy(string exe)
+        public static bool IsGroupCopy(string exe)
         {
             try
             {
                 string a = Path.GetFullPath(Path.GetDirectoryName(exe)).TrimEnd('\\');
-                string b = Path.GetFullPath(InstallDir).TrimEnd('\\');
+                string b = Path.GetFullPath(GroupsDir).TrimEnd('\\');
                 return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
             }
             catch { return false; }
@@ -147,7 +148,7 @@ namespace TaskbarStack
         // Copies this program under the group's name and gives it a Start menu shortcut.
         public static void Install(string name, string sourceExe)
         {
-            Directory.CreateDirectory(InstallDir);
+            Directory.CreateDirectory(GroupsDir);
             string dest = ExeFor(name);
             if (!string.Equals(Path.GetFullPath(sourceExe), Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase))
                 File.Copy(sourceExe, dest, true);
@@ -155,7 +156,7 @@ namespace TaskbarStack
             dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
             dynamic sc = wsh.CreateShortcut(StartMenuLink(name));
             sc.TargetPath = dest;
-            sc.WorkingDirectory = InstallDir;
+            sc.WorkingDirectory = GroupsDir;
             sc.Description = AppInfo.Name;
             sc.IconLocation = dest + ",0";
             sc.Save();
@@ -328,6 +329,284 @@ namespace TaskbarStack
         {
             SetCursorPos(x, y);
             mouse_event(MouseMove, 0, 0, 0, IntPtr.Zero);
+        }
+
+        // ---------- the program itself: Program Files, Start menu, Windows' list of apps ----------
+
+        const string UninstallKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TaskbarStack";
+
+        public static string ProgramDir
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "TaskbarStack"); }
+        }
+
+        public static string MainExe { get { return Path.Combine(ProgramDir, "TaskbarStack.exe"); } }
+
+        static string DataDir
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TaskbarStack"); }
+        }
+
+        static string ProgramsMenu { get { return Environment.GetFolderPath(Environment.SpecialFolder.Programs); } }
+        static string MainLink { get { return Path.Combine(ProgramsMenu, "Taskbar Stack.lnk"); } }
+        static string UninstallLink { get { return Path.Combine(ProgramsMenu, "Uninstall Taskbar Stack.lnk"); } }
+
+        static bool SamePath(string a, string b)
+        {
+            try { return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase); }
+            catch { return false; }
+        }
+
+        public static bool IsMainExe(string exe)
+        {
+            return SamePath(exe, MainExe);
+        }
+
+        // Group copies are made from the installed program when there is one.
+        public static string SourceExe(string self)
+        {
+            return File.Exists(MainExe) ? MainExe : self;
+        }
+
+        // Starts a program with administrator rights (Windows shows its permission prompt).
+        // False when the prompt is declined, or, when waiting, when the program reports failure.
+        public static bool RunElevated(string exe, string args, bool wait)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo(exe, args);
+                psi.UseShellExecute = true;
+                psi.Verb = "runas";
+                using (Process p = Process.Start(psi))
+                {
+                    if (!wait) return true;
+                    p.WaitForExit();
+                    return p.ExitCode == 0;
+                }
+            }
+            catch { return false; }
+        }
+
+        static void KillAt(string exePath)
+        {
+            int me = Process.GetCurrentProcess().Id;
+            foreach (Process p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exePath)))
+            {
+                try
+                {
+                    if (p.Id == me || !SamePath(p.MainModule.FileName, exePath)) continue;
+                    p.Kill();
+                    p.WaitForExit(3000);
+                }
+                catch { }
+            }
+        }
+
+        // Runs with administrator rights: puts this program into Program Files. Returns an exit code.
+        public static int InstallFiles(string self)
+        {
+            try
+            {
+                Directory.CreateDirectory(ProgramDir);
+                KillAt(MainExe);
+                for (int i = 0; i < 10; i++)
+                {
+                    try
+                    {
+                        File.Copy(self, MainExe, true);
+                        return 0;
+                    }
+                    catch { Thread.Sleep(300); }
+                }
+            }
+            catch { }
+            return 1;
+        }
+
+        static void CreateLink(string lnk, string target, string args, string description)
+        {
+            dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+            dynamic sc = wsh.CreateShortcut(lnk);
+            sc.TargetPath = target;
+            sc.Arguments = args;
+            sc.WorkingDirectory = Path.GetDirectoryName(target);
+            sc.Description = description;
+            sc.IconLocation = target + ",0";
+            sc.Save();
+        }
+
+        // Runs as the user after InstallFiles: Start menu shortcuts and the entry in Windows' installed apps.
+        public static void RegisterInstall()
+        {
+            try { CreateLink(MainLink, MainExe, "", AppInfo.Name); } catch { }
+            try { CreateLink(UninstallLink, MainExe, "--uninstall", "Uninstall " + AppInfo.Name); } catch { }
+            try
+            {
+                using (Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(UninstallKey))
+                {
+                    key.SetValue("DisplayName", AppInfo.Name);
+                    key.SetValue("DisplayVersion", AppInfo.VersionText);
+                    key.SetValue("Publisher", "Amjad Alsulaimani");
+                    key.SetValue("DisplayIcon", MainExe);
+                    key.SetValue("InstallLocation", ProgramDir);
+                    key.SetValue("UninstallString", "\"" + MainExe + "\" --uninstall");
+                    key.SetValue("URLInfoAbout", AppInfo.ProjectUrl);
+                    key.SetValue("NoModify", 1);
+                    key.SetValue("NoRepair", 1);
+                }
+            }
+            catch { }
+        }
+
+        // ---------- groups ----------
+
+        public static List<string> GroupNames()
+        {
+            List<string> names = new List<string>();
+            try
+            {
+                if (Directory.Exists(GroupsDir))
+                    foreach (string exe in Directory.GetFiles(GroupsDir, "*.exe"))
+                        names.Add(Path.GetFileNameWithoutExtension(exe));
+            }
+            catch { }
+            names.Sort(StringComparer.CurrentCultureIgnoreCase);
+            return names;
+        }
+
+        // Each group is a copy of the program: bring the copies up to the installed version.
+        public static void RefreshGroups()
+        {
+            try
+            {
+                if (!File.Exists(MainExe)) return;
+                FileInfo main = new FileInfo(MainExe);
+                foreach (string name in GroupNames())
+                {
+                    try
+                    {
+                        FileInfo copy = new FileInfo(ExeFor(name));
+                        if (copy.Length != main.Length || copy.LastWriteTimeUtc != main.LastWriteTimeUtc)
+                            File.Copy(MainExe, copy.FullName, true);
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+        }
+
+        // Asks the taskbar to drop its pin of this program. Windows may ignore the request.
+        public static void Unpin(string exe)
+        {
+            try
+            {
+                if (!Directory.Exists(PinnedDir)) return;
+                dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+                dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));
+                foreach (string lnk in Directory.GetFiles(PinnedDir, "*.lnk"))
+                {
+                    try
+                    {
+                        dynamic sc = wsh.CreateShortcut(lnk);
+                        string target = sc.TargetPath;
+                        if (!string.Equals(target, exe, StringComparison.OrdinalIgnoreCase)) continue;
+                        dynamic folder = shell.NameSpace(PinnedDir);
+                        dynamic item = folder.ParseName(Path.GetFileName(lnk));
+                        item.InvokeVerb("taskbarunpin");
+                    }
+                    catch { }
+                }
+                Thread.Sleep(400);
+            }
+            catch { }
+        }
+
+        static void DeleteFolder(string dir)
+        {
+            try
+            {
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            }
+            catch { }
+        }
+
+        // Deletes a file a moment from now, for a program that has to delete itself.
+        public static void DeleteLater(string path)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe",
+                    "/c ping 127.0.0.1 -n 3 >nul & del /f /q \"" + path + "\"");
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                Process.Start(psi);
+            }
+            catch { }
+        }
+
+        // Removes a group: its taskbar pin, Start menu shortcut, list of apps and program copy.
+        // When the group deletes itself ('runningFromIt'), its own program file is left for the caller
+        // to remove with DeleteLater just before exiting. Returns true if a pin was left behind.
+        public static bool DeleteGroup(string name, string exe, bool runningFromIt)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            Unpin(exe);
+            bool stillPinned = IsPinned(exe);
+            try { File.Delete(StartMenuLink(name)); } catch { }
+            DeleteFolder(Path.Combine(DataDir, name));
+            if (!runningFromIt)
+            {
+                KillAt(exe);
+                try { File.Delete(exe); } catch { }
+            }
+            return stillPinned;
+        }
+
+        // ---------- removing everything ----------
+
+        // The user's side of an uninstall: every group, the settings, the shortcuts, the registry entry.
+        public static void RemoveUserData()
+        {
+            foreach (string name in GroupNames())
+            {
+                string exe = ExeFor(name);
+                KillAt(exe);
+                Unpin(exe);
+                try { File.Delete(StartMenuLink(name)); } catch { }
+            }
+            try { File.Delete(MainLink); } catch { }
+            try { File.Delete(UninstallLink); } catch { }
+            try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false); } catch { }
+            DeleteFolder(GroupsDir);
+            DeleteFolder(DataDir);
+        }
+
+        // Runs with administrator rights from a temporary copy: waits for the uninstalling
+        // program to exit, then removes the program from Program Files.
+        public static void RemoveProgramFiles(int waitForPid)
+        {
+            try
+            {
+                Process.GetProcessById(waitForPid).WaitForExit(30000);
+            }
+            catch { }
+            KillAt(MainExe);
+            for (int i = 0; i < 10; i++)
+            {
+                try
+                {
+                    if (File.Exists(MainExe)) File.Delete(MainExe);
+                    break;
+                }
+                catch { Thread.Sleep(300); }
+            }
+            try
+            {
+                // Only our own, empty folder is removed.
+                if (Directory.Exists(ProgramDir) && Directory.GetFileSystemEntries(ProgramDir).Length == 0)
+                    Directory.Delete(ProgramDir);
+            }
+            catch { }
         }
 
         // Runs in the helper process started by TryPin.
