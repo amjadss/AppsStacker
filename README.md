@@ -47,7 +47,7 @@ The group name becomes editable, every app gets an × to remove it, and a tile a
 4. The panel opens together with the list of installed apps: pick your apps, then **Add**, then **Done**.
 5. Drag the icon along the taskbar to where you want it.
 
-Windows gives programs no official way to pin themselves to the taskbar, and some versions block it. If the automatic step is blocked, setup shows one manual step instead: right-click the file, then **Pin to taskbar**.
+Windows gives programs no official way to pin themselves to the taskbar, and some versions block it. Setup therefore drags the shortcut onto the taskbar for you, moving the mouse by itself for a couple of seconds. If that does not work, it shows an icon to drag onto the taskbar yourself and continues as soon as the shortcut is pinned.
 
 The shortcut is stored in `%LOCALAPPDATA%\TaskbarStack`, so the download folder can be deleted after installing.
 

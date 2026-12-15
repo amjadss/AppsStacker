@@ -215,34 +215,111 @@ namespace TaskbarStack
                 }
                 else
                 {
-                    ShowManualStep(name, dest);
+                    ShowDragStep(name, dest);
                 }
             }));
         }
 
-        // Windows refused the automatic pin: one right-click is left to the user.
-        void ShowManualStep(string name, string dest)
+        // The direct pin was refused. Dragging a file onto the taskbar still pins it, so show an
+        // icon that can be dragged there: first the program drags it by moving the mouse itself,
+        // and if that does not pin it, the user drags it. Either way the pin is detected and
+        // setup carries on by itself.
+        void ShowDragStep(string name, string dest)
         {
             nameBox = null;
-            Header(L.T("one_step_title"), string.Format(L.T("manual_text"), name));
+            Header(L.T("drag_title"), string.Format(L.T("drag_text"), name));
 
-            DockPanel buttons = new DockPanel();
-            buttons.LastChildFill = false;
-            buttons.Margin = new Thickness(0, 20, 0, 0);
-            Border open = Ui.TextButton(L.T("open_location"), true, delegate
+            StackPanel tileBody = new StackPanel();
+            FrameworkElement logo = Brand.Logo(56);
+            logo.HorizontalAlignment = HorizontalAlignment.Center;
+            tileBody.Children.Add(logo);
+            TextBlock caption = Ui.Label(name, 13, Ui.Text);
+            caption.HorizontalAlignment = HorizontalAlignment.Center;
+            caption.Margin = new Thickness(0, 8, 0, 0);
+            tileBody.Children.Add(caption);
+
+            Border tile = new Border();
+            tile.Width = 150;
+            tile.Padding = new Thickness(12, 16, 12, 14);
+            tile.Margin = new Thickness(0, 20, 0, 0);
+            tile.CornerRadius = new CornerRadius(8);
+            tile.Background = Ui.Field;
+            tile.BorderBrush = Ui.FieldLine;
+            tile.BorderThickness = new Thickness(1);
+            tile.Cursor = Cursors.Hand;
+            tile.HorizontalAlignment = HorizontalAlignment.Center;
+            tile.Child = tileBody;
+            root.Children.Add(tile);
+
+            bool dragging = false;
+            Point pressedAt = new Point();
+            tile.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { pressedAt = e.GetPosition(this); };
+            tile.MouseMove += delegate(object s, MouseEventArgs e)
             {
-                try { Process.Start("explorer.exe", "/select,\"" + dest + "\""); } catch { }
-            });
-            open.Height = 36;
-            DockPanel.SetDock(open, Dock.Left);
-            buttons.Children.Add(open);
-            Border next = Ui.TextButton(L.T("continue"), false, delegate { OpenGroup(dest); Close(); });
-            next.Height = 36;
-            next.Margin = new Thickness(8, 0, 0, 0);
-            DockPanel.SetDock(next, Dock.Left);
-            buttons.Children.Add(next);
-            root.Children.Add(buttons);
+                if (dragging || e.LeftButton != MouseButtonState.Pressed) return;
+                Point p = e.GetPosition(this);
+                if (Math.Abs(p.X - pressedAt.X) < 4 && Math.Abs(p.Y - pressedAt.Y) < 4) return;
+                dragging = true;
+                try { Installer.DragFile(new System.Windows.Interop.WindowInteropHelper(this).Handle, dest); }
+                finally { dragging = false; }
+            };
+
+            status = Ui.Label(L.T("auto_drag"), 12, Ui.Dim);
+            status.TextWrapping = TextWrapping.Wrap;
+            status.TextAlignment = TextAlignment.Center;
+            status.Margin = new Thickness(0, 12, 0, 0);
+            root.Children.Add(status);
+
+            Border skip = Ui.TextButton(L.T("skip_pin"), false, delegate { Finish(dest); });
+            skip.Height = 36;
+            skip.HorizontalAlignment = HorizontalAlignment.Center;
+            skip.Margin = new Thickness(0, 16, 0, 0);
+            root.Children.Add(skip);
             Footer(false);
+
+            // Watch for the pin, whoever makes it.
+            watcher = new DispatcherTimer();
+            watcher.Interval = TimeSpan.FromMilliseconds(800);
+            watcher.Tick += delegate
+            {
+                if (!dragging && Installer.IsPinned(dest)) Finish(dest);
+            };
+            watcher.Start();
+
+            // Give the window a moment to settle, then try the drag automatically.
+            DispatcherTimer start = new DispatcherTimer();
+            start.Interval = TimeSpan.FromMilliseconds(700);
+            start.Tick += delegate
+            {
+                start.Stop();
+                if (finished) return;
+                Activate();
+                Point centre = tile.PointToScreen(new Point(tile.ActualWidth / 2, tile.ActualHeight / 2));
+                int fromX = (int)centre.X, fromY = (int)centre.Y;
+                System.Threading.Thread worker = new System.Threading.Thread(delegate()
+                {
+                    try { Installer.SimulateDragToTaskbar(fromX, fromY); } catch { }
+                    Dispatcher.BeginInvoke(new Action(delegate
+                    {
+                        if (!finished) status.Text = L.T("drag_manual");
+                    }));
+                });
+                worker.IsBackground = true;
+                worker.Start();
+            };
+            start.Start();
+        }
+
+        DispatcherTimer watcher;
+        bool finished;
+
+        void Finish(string dest)
+        {
+            if (finished) return;
+            finished = true;
+            if (watcher != null) watcher.Stop();
+            OpenGroup(dest);
+            Close();
         }
 
         static void OpenGroup(string dest)
