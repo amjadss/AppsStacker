@@ -4,6 +4,9 @@
 
 [English](README.md) · **العربية**
 
+[![تحميل لويندوز](https://img.shields.io/badge/%D8%AA%D8%AD%D9%85%D9%8A%D9%84%20%D9%84%D9%88%D9%8A%D9%86%D8%AF%D9%88%D8%B2-TaskbarStack.exe-2ea44f?style=for-the-badge)](https://github.com/amjadss/TaskbarStack/releases/latest/download/TaskbarStack.exe)
+[![كل الإصدارات](https://img.shields.io/badge/%D9%83%D9%84%20%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1%D8%A7%D8%AA-555555?style=for-the-badge)](https://github.com/amjadss/TaskbarStack/releases/latest)
+
 أيقونة واحدة في شريط مهام ويندوز تفتح نافذة صغيرة فيها التطبيقات اللي تختارها، مثل مجلدات الـ Dock في الماك.
 
 ![التطبيق يعمل على ويندوز 11](docs/screenshot.png)

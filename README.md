@@ -2,6 +2,9 @@
 
 **English** · [العربية](README.ar.md)
 
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-TaskbarStack.exe-2ea44f?style=for-the-badge)](https://github.com/amjadss/TaskbarStack/releases/latest/download/TaskbarStack.exe)
+[![All releases](https://img.shields.io/badge/All%20releases-555555?style=for-the-badge)](https://github.com/amjadss/TaskbarStack/releases/latest)
+
 One icon on the Windows taskbar that opens a small panel with the apps you choose, like the folder stacks in the macOS Dock.
 
 ![Taskbar Stack running on Windows 11](docs/screenshot.png)
