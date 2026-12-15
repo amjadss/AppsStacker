@@ -10,8 +10,8 @@ using System.Windows;
 [assembly: AssemblyProduct("Apps Stacker")]
 [assembly: AssemblyCompany("Amjad Alsulaimani")]
 [assembly: AssemblyCopyright("Developed by Amjad Alsulaimani - github.com/amjadss/AppsStacker")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 
 namespace AppsStacker
 {

@@ -154,14 +154,7 @@ namespace AppsStacker
 
         public static string ResolveShortcut(string lnkPath)
         {
-            try
-            {
-                dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-                dynamic sc = wsh.CreateShortcut(lnkPath);
-                string t = sc.TargetPath;
-                return t;
-            }
-            catch { return null; }
+            return Shortcut.Target(lnkPath);
         }
 
         public static string FriendlyName(string path)
@@ -199,17 +192,11 @@ namespace AppsStacker
             {
                 string dir = Installer.PinnedDir;
                 if (!Directory.Exists(dir)) return false;
-                dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
                 foreach (string lnk in Directory.GetFiles(dir, "*.lnk"))
                 {
-                    dynamic sc = wsh.CreateShortcut(lnk);
-                    string t = sc.TargetPath;
-                    if (string.Equals(t, exePath, StringComparison.OrdinalIgnoreCase))
-                    {
-                        sc.IconLocation = iconFile + ",0";
-                        sc.Save();
+                    if (string.Equals(Shortcut.Target(lnk), exePath, StringComparison.OrdinalIgnoreCase)
+                        && Shortcut.SetIcon(lnk, iconFile))
                         found = true;
-                    }
                 }
             }
             catch { }

@@ -153,13 +153,8 @@ namespace AppsStacker
             if (!string.Equals(Path.GetFullPath(sourceExe), Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase))
                 File.Copy(sourceExe, dest, true);
 
-            dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-            dynamic sc = wsh.CreateShortcut(StartMenuLink(name));
-            sc.TargetPath = dest;
-            sc.WorkingDirectory = GroupsDir;
-            sc.Description = AppInfo.Name;
-            sc.IconLocation = dest + ",0";
-            sc.Save();
+            // The Start menu entry is a convenience: the group works without it.
+            try { Shortcut.Create(StartMenuLink(name), dest, "", GroupsDir, AppInfo.Name); } catch { }
         }
 
         // Windows gives programs no supported way to pin themselves, so this is a best effort:
@@ -195,12 +190,9 @@ namespace AppsStacker
             try
             {
                 if (!Directory.Exists(PinnedDir)) return false;
-                dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
                 foreach (string lnk in Directory.GetFiles(PinnedDir, "*.lnk"))
                 {
-                    dynamic sc = wsh.CreateShortcut(lnk);
-                    string target = sc.TargetPath;
-                    if (string.Equals(target, exe, StringComparison.OrdinalIgnoreCase)) return true;
+                    if (string.Equals(Shortcut.Target(lnk), exe, StringComparison.OrdinalIgnoreCase)) return true;
                 }
             }
             catch { }
@@ -425,14 +417,7 @@ namespace AppsStacker
 
         static void CreateLink(string lnk, string target, string args, string description)
         {
-            dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-            dynamic sc = wsh.CreateShortcut(lnk);
-            sc.TargetPath = target;
-            sc.Arguments = args;
-            sc.WorkingDirectory = Path.GetDirectoryName(target);
-            sc.Description = description;
-            sc.IconLocation = target + ",0";
-            sc.Save();
+            Shortcut.Create(lnk, target, args, Path.GetDirectoryName(target), description);
         }
 
         // Runs as the user after InstallFiles: Start menu shortcuts and the entry in Windows' installed apps.
@@ -501,15 +486,12 @@ namespace AppsStacker
             try
             {
                 if (!Directory.Exists(PinnedDir)) return;
-                dynamic wsh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
                 dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));
                 foreach (string lnk in Directory.GetFiles(PinnedDir, "*.lnk"))
                 {
                     try
                     {
-                        dynamic sc = wsh.CreateShortcut(lnk);
-                        string target = sc.TargetPath;
-                        if (!string.Equals(target, exe, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!string.Equals(Shortcut.Target(lnk), exe, StringComparison.OrdinalIgnoreCase)) continue;
                         dynamic folder = shell.NameSpace(PinnedDir);
                         dynamic item = folder.ParseName(Path.GetFileName(lnk));
                         item.InvokeVerb("taskbarunpin");
