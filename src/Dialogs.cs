@@ -31,7 +31,7 @@ namespace TaskbarStack
 
         public AppPicker()
         {
-            Title = "إضافة تطبيق";
+            Title = L.T("picker_title");
             Width = 420;
             Height = 580;
             Background = Ui.Card;
@@ -44,8 +44,8 @@ namespace TaskbarStack
             DockPanel root = new DockPanel();
             root.Margin = new Thickness(12);
 
-            TextBlock hint = Ui.Label("اكتب للبحث، واضغط على التطبيقات اللي تبغى تضيفها", 12, Ui.Dim);
-            hint.FlowDirection = FlowDirection.RightToLeft;
+            TextBlock hint = Ui.Label(L.T("picker_hint"), 12, Ui.Dim);
+            hint.FlowDirection = L.Flow;
             hint.Margin = new Thickness(0, 0, 0, 6);
             DockPanel.SetDock(hint, Dock.Top);
             root.Children.Add(hint);
@@ -59,13 +59,13 @@ namespace TaskbarStack
             buttons.Margin = new Thickness(0, 10, 0, 0);
             buttons.LastChildFill = false;
             DockPanel.SetDock(buttons, Dock.Bottom);
-            Border browse = Ui.TextButton("تصفح ملف…", false, Browse);
+            Border browse = Ui.TextButton(L.T("browse"), false, Browse);
             DockPanel.SetDock(browse, Dock.Left);
             buttons.Children.Add(browse);
-            Border ok = Ui.TextButton("إضافة", true, Accept);
+            Border ok = Ui.TextButton(L.T("add"), true, Accept);
             DockPanel.SetDock(ok, Dock.Right);
             buttons.Children.Add(ok);
-            Border cancel = Ui.TextButton("إلغاء", false, delegate { DialogResult = false; });
+            Border cancel = Ui.TextButton(L.T("cancel"), false, delegate { DialogResult = false; });
             cancel.Margin = new Thickness(0, 0, 8, 0);
             DockPanel.SetDock(cancel, Dock.Right);
             buttons.Children.Add(cancel);
@@ -79,7 +79,7 @@ namespace TaskbarStack
 
             Content = root;
 
-            list.Children.Add(Ui.Label("جاري تحميل قائمة التطبيقات…", 13, Ui.Dim));
+            list.Children.Add(Ui.Label(L.T("loading_apps"), 13, Ui.Dim));
             Loaded += delegate
             {
                 search.Focus();
@@ -129,7 +129,7 @@ namespace TaskbarStack
                 list.Children.Add(r.Box);
             }
             if (rows.Count == 0)
-                list.Children.Add(Ui.Label("ما قدرت أقرأ قائمة التطبيقات. استخدم زر تصفح ملف.", 13, Ui.Dim));
+                list.Children.Add(Ui.Label(L.T("apps_failed"), 13, Ui.Dim));
             ApplyFilter();
             Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(LoadNextIcon));
         }

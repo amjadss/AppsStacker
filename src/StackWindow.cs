@@ -191,9 +191,9 @@ namespace TaskbarStack
             if (edit)
             {
                 TextBlock hint = Ui.Label(
-                    "اسحب أي برنامج أو اختصار وأفلته هنا لإضافته، واسحب الأيقونات لإعادة ترتيبها.", 12, Ui.Dim);
+                    L.T("edit_hint"), 12, Ui.Dim);
                 hint.TextWrapping = TextWrapping.Wrap;
-                hint.FlowDirection = FlowDirection.RightToLeft;
+                hint.FlowDirection = L.Flow;
                 hint.Width = panelWidth;
                 hint.Margin = new Thickness(0, 12, 0, 2);
                 body.Children.Add(hint);
@@ -207,7 +207,7 @@ namespace TaskbarStack
 
             if (edit)
             {
-                Border done = Ui.TextButton("تم", true, FinishEdit);
+                Border done = Ui.TextButton(L.T("done"), true, FinishEdit);
                 done.Margin = new Thickness(8, 0, 0, 0);
                 DockPanel.SetDock(done, Dock.Right);
                 dp.Children.Add(done);
@@ -221,15 +221,15 @@ namespace TaskbarStack
             }
 
             Border more = null;
-            more = Ui.IconButton(Ui.GlyphMore, "إعدادات المجموعة", false, delegate { ShowMenu(more); });
+            more = Ui.IconButton(Ui.GlyphMore, L.T("group_settings"), false, delegate { ShowMenu(more); });
             DockPanel.SetDock(more, Dock.Right);
             dp.Children.Add(more);
 
-            Border list = Ui.IconButton(Ui.GlyphList, "عرض القائمة", cfg.View == "list", delegate { SetView("list"); });
+            Border list = Ui.IconButton(Ui.GlyphList, L.T("list_view"), cfg.View == "list", delegate { SetView("list"); });
             DockPanel.SetDock(list, Dock.Right);
             dp.Children.Add(list);
 
-            Border grid = Ui.IconButton(Ui.GlyphGrid, "عرض الشبكة", cfg.View != "list", delegate { SetView("grid"); });
+            Border grid = Ui.IconButton(Ui.GlyphGrid, L.T("grid_view"), cfg.View != "list", delegate { SetView("grid"); });
             DockPanel.SetDock(grid, Dock.Right);
             dp.Children.Add(grid);
 
@@ -381,7 +381,7 @@ namespace TaskbarStack
             b.CornerRadius = new CornerRadius(10);
             b.Background = Ui.Badge;
             b.Cursor = Cursors.Hand;
-            b.ToolTip = "إزالة";
+            b.ToolTip = L.T("remove");
             b.Child = Ui.Glyph(Ui.GlyphClose, 8, Ui.OnAccent);
             b.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { e.Handled = true; };
             Ui.Clickable(b, delegate { RemoveItem(item); });
@@ -396,7 +396,7 @@ namespace TaskbarStack
             plus.Height = cfg.IconSize;
             plus.Children.Add(Ui.Glyph(Ui.GlyphAdd, 18, Ui.Text));
             sp.Children.Add(plus);
-            TextBlock name = Ui.Label("إضافة تطبيق", 12, Ui.Text);
+            TextBlock name = Ui.Label(L.T("add_app"), 12, Ui.Text);
             name.HorizontalAlignment = HorizontalAlignment.Center;
             name.Margin = new Thickness(0, 8, 0, 0);
             sp.Children.Add(name);
@@ -433,7 +433,7 @@ namespace TaskbarStack
             plus.Width = 28;
             DockPanel.SetDock(plus, Dock.Left);
             dp.Children.Add(plus);
-            TextBlock name = Ui.Label("إضافة تطبيق", 13, Ui.Text);
+            TextBlock name = Ui.Label(L.T("add_app"), 13, Ui.Text);
             name.Margin = new Thickness(12, 0, 0, 0);
             dp.Children.Add(name);
             Border box = new Border();
@@ -456,18 +456,19 @@ namespace TaskbarStack
         {
             StackPanel sp = new StackPanel();
             sp.Width = 232;
-            sp.FlowDirection = FlowDirection.RightToLeft;
-            sp.Children.Add(Ui.MenuRow("إضافة تطبيق…", false, delegate { CloseMenu(); AddApps(); }));
-            sp.Children.Add(Ui.MenuRow("تعديل المجموعة", false, delegate { CloseMenu(); edit = true; Render(); }));
-            sp.Children.Add(Ui.MenuRow("تغيير أيقونة المجموعة…", false, delegate { CloseMenu(); ChangeIcon(); }));
+            sp.FlowDirection = L.Flow;
+            sp.Children.Add(Ui.MenuRow(L.T("menu_add"), false, delegate { CloseMenu(); AddApps(); }));
+            sp.Children.Add(Ui.MenuRow(L.T("menu_edit"), false, delegate { CloseMenu(); edit = true; Render(); }));
+            sp.Children.Add(Ui.MenuRow(L.T("menu_icon"), false, delegate { CloseMenu(); ChangeIcon(); }));
             sp.Children.Add(Ui.Separator());
-            sp.Children.Add(Ui.MenuRow("العرض: شبكة", cfg.View != "list", delegate { CloseMenu(); SetView("grid"); }));
-            sp.Children.Add(Ui.MenuRow("العرض: قائمة", cfg.View == "list", delegate { CloseMenu(); SetView("list"); }));
-            string sizeName = cfg.IconSize <= 32 ? "صغير" : (cfg.IconSize >= 56 ? "كبير" : "متوسط");
-            sp.Children.Add(Ui.MenuRow("حجم الأيقونات: " + sizeName, false, delegate { CloseMenu(); CycleIconSize(); }));
+            sp.Children.Add(Ui.MenuRow(L.T("menu_view_grid"), cfg.View != "list", delegate { CloseMenu(); SetView("grid"); }));
+            sp.Children.Add(Ui.MenuRow(L.T("menu_view_list"), cfg.View == "list", delegate { CloseMenu(); SetView("list"); }));
+            string sizeName = cfg.IconSize <= 32 ? L.T("size_small") : (cfg.IconSize >= 56 ? L.T("size_large") : L.T("size_medium"));
+            sp.Children.Add(Ui.MenuRow(L.T("icon_size") + sizeName, false, delegate { CloseMenu(); CycleIconSize(); }));
             sp.Children.Add(Ui.Separator());
-            sp.Children.Add(Ui.MenuRow("إنشاء مجموعة جديدة…", false, delegate { CloseMenu(); NewGroup(); }));
-            sp.Children.Add(Ui.MenuRow("حول التطبيق", false, delegate { CloseMenu(); ShowAbout(); }));
+            sp.Children.Add(Ui.MenuRow(L.T("language") + L.PrefName, false, delegate { CloseMenu(); CycleLanguage(); }));
+            sp.Children.Add(Ui.MenuRow(L.T("menu_new"), false, delegate { CloseMenu(); NewGroup(); }));
+            sp.Children.Add(Ui.MenuRow(L.T("menu_about"), false, delegate { CloseMenu(); ShowAbout(); }));
 
             Border card = new Border();
             card.Margin = new Thickness(12);
@@ -504,7 +505,7 @@ namespace TaskbarStack
             catch (Exception ex)
             {
                 busy++;
-                MessageBox.Show(this, "ما قدرت أفتح " + item.Name + "\n\n" + ex.Message, cfg.Name);
+                MessageBox.Show(this, L.T("cant_open") + item.Name + "\n\n" + ex.Message, cfg.Name);
                 busy--;
             }
             SafeClose();
@@ -521,6 +522,12 @@ namespace TaskbarStack
         {
             cfg.IconSize = cfg.IconSize <= 32 ? 44 : (cfg.IconSize >= 56 ? 32 : 56);
             cfg.Save();
+            Render();
+        }
+
+        void CycleLanguage()
+        {
+            L.Set(L.Pref == "auto" ? "ar" : (L.Pref == "ar" ? "en" : "auto"));
             Render();
         }
 
@@ -640,11 +647,11 @@ namespace TaskbarStack
                 if (!ShellUtil.SetPinnedIcon(exePath, d.FileName))
                 {
                     MessageBox.Show(this,
-                        "ما لقيت التطبيق مثبّت في شريط المهام. ثبّته أولاً ثم غيّر الأيقونة.", cfg.Name);
+                        L.T("not_pinned"), cfg.Name);
                     return;
                 }
                 MessageBoxResult r = MessageBox.Show(this,
-                    "تم تغيير الأيقونة. تظهر بعد إعادة تشغيل Windows Explorer.\n\nتبغى أعيد تشغيله الآن؟ (شريط المهام يختفي ثواني ويرجع)",
+                    L.T("icon_changed"),
                     cfg.Name, MessageBoxButton.YesNo);
                 if (r == MessageBoxResult.Yes) ShellUtil.RestartExplorer();
             }

@@ -1,84 +1,86 @@
-<div dir="rtl">
-
 # Taskbar Stack
 
-أيقونة واحدة في شريط مهام ويندوز تفتح نافذة صغيرة فيها التطبيقات اللي تختارها، مثل مجلدات الـ Dock في الماك.
+**English** · [العربية](README.ar.md)
 
-![التطبيق يعمل على ويندوز 11](docs/screenshot.png)
+One icon on the Windows taskbar that opens a small panel with the apps you choose, like the folder stacks in the macOS Dock.
 
-## الفكرة
+![Taskbar Stack running on Windows 11](docs/screenshot.png)
 
-شريط المهام يزدحم بسرعة، خصوصاً مع كثرة تطبيقات الذكاء الاصطناعي. بدل ما يكون لكل تطبيق أيقونة مستقلة، تجمعها كلها في أيقونة واحدة:
+## The idea
 
-- تثبّت الأيقونة في شريط المهام وتسحبها للمكان اللي تبغاه، مثلاً بجانب زر ابدأ.
-- ضغطة عليها تفتح نافذة فوقها فيها تطبيقاتك، بعرض شبكة أو قائمة.
-- ضغطة على أي تطبيق تفتحه بشكل طبيعي وتقفل النافذة.
-- تقدر تسوي أكثر من مجموعة، كل واحدة بأيقونتها وقائمتها.
+The taskbar fills up quickly, especially with the growing number of AI apps. Instead of one icon per app, group them behind a single icon:
 
-![شريط المهام قبل وبعد](docs/design-before-after.png)
+- Pin the icon to the taskbar and drag it wherever you like, for example next to the Start button.
+- One click opens a panel above it with your apps, as a grid or a list.
+- Clicking an app opens it normally and closes the panel.
+- You can create several groups, each with its own icon and its own list.
 
-## التصاميم
+![The taskbar before and after](docs/design-before-after.png)
 
-هذي التصاميم الأولية اللي انبنى عليها التطبيق. الأيقونات فيها مربعات ملوّنة بحروف كبديل مؤقت، والتطبيق الفعلي يعرض الأيقونات الحقيقية لكل برنامج.
+## Designs
 
-### عرض الشبكة
+These are the early designs the app was built from. Their icons are coloured letter tiles used as placeholders, and their interface text is shown in Arabic; the real app shows each program's own icon.
 
-أيقونة المجموعة أول شيء بعد زر ابدأ، وفوقها النافذة. في أعلاها أزرار التبديل بين العرضين وزر الإعدادات (⋯).
+### Grid view
 
-![عرض الشبكة](docs/design-grid.png)
+The group icon sits right after the Start button, with the panel above it. The buttons at the top switch between the two views and open the settings menu (⋯).
 
-### عرض القائمة
+![Grid view](docs/design-grid.png)
 
-نفس النافذة لكن أنحف، كل تطبيق في سطر بأيقونة صغيرة واسمه.
+### List view
 
-![عرض القائمة](docs/design-list.png)
+The same panel, narrower: one app per row with a small icon and its name.
 
-### وضع التعديل والإضافة
+![List view](docs/design-list.png)
 
-اسم المجموعة يتعدّل، وعلى كل تطبيق علامة × لإزالته، ومربع لإضافة تطبيق جديد. بجانبها قائمة زر ⋯.
+### Editing and adding
 
-![وضع التعديل والإضافة](docs/design-edit.png)
+The group name becomes editable, every app gets an × to remove it, and a tile adds a new app. Next to it is the ⋯ menu.
 
-## التثبيت
+![Editing and adding](docs/design-edit.png)
 
-1. نزّل المشروع واضغط مرتين على `build.bat`. يطلع لك ملف `TaskbarStack.exe` في نفس المجلد.
-2. شغّل `TaskbarStack.exe`. تفتح واجهة الإعداد وتطلب منك اسم الاختصار.
-3. اضغط **إنشاء وإضافة لشريط المهام**. ينشئ التطبيق الاختصار ويحاول إضافته لشريط المهام تلقائياً.
-4. تفتح نافذة الاختصارات ومعها قائمة التطبيقات المثبتة: اختر تطبيقاتك ثم **إضافة** ثم **تم**.
-5. اسحب الأيقونة في شريط المهام للمكان اللي تبغاه.
+## Installation
 
-ويندوز لا يعطي البرامج طريقة رسمية لتثبيت نفسها في شريط المهام، وبعض الإصدارات تمنع ذلك. إذا مُنعت الإضافة التلقائية، تعرض واجهة الإعداد خطوة يدوية واحدة: زر يمين على الملف ثم **Pin to taskbar**.
+1. Download the project and double-click `build.bat`. It produces `TaskbarStack.exe` in the same folder.
+2. Run `TaskbarStack.exe`. The setup window opens and asks for the shortcut's name.
+3. Click **Create and add to taskbar**. The app creates the shortcut and tries to add it to the taskbar automatically.
+4. The panel opens together with the list of installed apps: pick your apps, then **Add**, then **Done**.
+5. Drag the icon along the taskbar to where you want it.
 
-الاختصار يُحفظ في <code dir="ltr">%LOCALAPPDATA%\TaskbarStack</code>، فتقدر تحذف مجلد التنزيل بعد التثبيت.
+Windows gives programs no official way to pin themselves to the taskbar, and some versions block it. If the automatic step is blocked, setup shows one manual step instead: right-click the file, then **Pin to taskbar**.
 
-## الاستخدام
+The shortcut is stored in `%LOCALAPPDATA%\TaskbarStack`, so the download folder can be deleted after installing.
 
-- ضغطة على الأيقونة تفتح النافذة، وضغطة على أي تطبيق تفتحه وتقفل النافذة.
-- النافذة تقفل لوحدها إذا ضغطت خارجها أو ضغطت Esc.
-- الأزرار في أعلى النافذة: عرض الشبكة، عرض القائمة، وقائمة الإعدادات (⋯).
-- نافذة الإضافة تعرض كل التطبيقات المثبتة، ومنها تطبيقات المتجر، مع بحث.
-- في وضع التعديل: غيّر الاسم، احذف بعلامة ×، اسحب الأيقونات لإعادة الترتيب، أو اسحب ملفات واختصارات من أي مجلد وأفلتها في النافذة.
-- من قائمة ⋯ تغيّر حجم الأيقونات وأيقونة المجموعة نفسها.
+## Usage
 
-## أكثر من مجموعة
+- Click the icon to open the panel; click any app to open it and close the panel.
+- The panel closes by itself when you click outside it or press Esc.
+- The buttons at the top: grid view, list view, and the settings menu (⋯).
+- The add window lists every installed app, Store apps included, with search.
+- In edit mode: rename the group, remove apps with ×, drag icons to reorder them, or drag files and shortcuts from any folder into the panel.
+- The ⋯ menu also changes the icon size and the group's own icon.
 
-من قائمة ⋯ اختر **إنشاء مجموعة جديدة**. تفتح نفس واجهة الإعداد لاختصار جديد باسمه وقائمته المستقلة.
+## Language
 
-## أين تُحفظ الإعدادات
+The app supports English and Arabic. It follows the Windows display language automatically, and you can change it from the ⋯ menu under **Language**, or with the language link at the bottom of the setup window. The choice applies to all shortcuts.
 
-في المجلد <code dir="ltr">%APPDATA%\TaskbarStack\&lt;اسم المجموعة&gt;</code>، وفيه `config.txt` ومجلد `icons`. لو أيقونة تطبيق طلعت غلط، احذف ملفها من `icons` وتنسحب من جديد.
+## More than one group
 
-## التقنية والمتطلبات
+Choose **Create a new group** from the ⋯ menu. The same setup window opens for a new shortcut with its own name and list.
 
-- ويندوز 10 أو 11.
-- مكتوب بلغة C# مع WPF على ‎.NET Framework 4.8.
-- لا يحتاج تثبيت أي شيء: يستخدم ‎.NET Framework والمترجم الموجودين في ويندوز أصلاً.
-- لا يتصل بالإنترنت ولا يشتغل في الخلفية: يفتح عند الضغط ويقفل بعد الاختيار.
+## Where settings are stored
 
-## المطور
+In `%APPDATA%\TaskbarStack\<group name>`, which holds `config.txt` and an `icons` folder. If an app's icon looks wrong, delete its file from `icons` and it is fetched again.
 
-تطوير: **Amjad** — [github.com/amjadss](https://github.com/amjadss)
+## Technology and requirements
 
-معلومات المطور والإصدار تظهر أيضاً داخل التطبيق من قائمة ⋯ ثم **حول التطبيق**.
+- Windows 10 or 11.
+- Written in C# with WPF on .NET Framework 4.8.
+- Nothing to install: it uses the .NET Framework and the compiler that ship with Windows.
+- No internet access and nothing running in the background: it opens on click and closes after you choose.
 
-</div>
+## Developer
+
+Developed by **Amjad** — [github.com/amjadss](https://github.com/amjadss)
+
+The developer and version details also appear inside the app under ⋯, then **About**.

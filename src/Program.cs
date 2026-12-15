@@ -31,6 +31,7 @@ namespace TaskbarStack
                 return;
             }
 
+            L.Load();
             bool wantNew = Array.IndexOf(args, "--new") >= 0;
             bool openPicker = Array.IndexOf(args, "--setup") >= 0;
 

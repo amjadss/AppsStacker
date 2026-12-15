@@ -58,7 +58,7 @@ namespace TaskbarStack
         {
             StackPanel sp = new StackPanel();
             sp.Orientation = Orientation.Horizontal;
-            sp.Children.Add(Ui.Label("تطوير: " + AppInfo.Developer + "  ·  ", 12, Ui.Dim));
+            sp.Children.Add(Ui.Label(L.T("developed_by") + AppInfo.Developer + "  ·  ", 12, Ui.Dim));
             sp.Children.Add(Link("github.com/amjadss/TaskbarStack", AppInfo.ProjectUrl));
             return sp;
         }
@@ -87,14 +87,23 @@ namespace TaskbarStack
             UseLayoutRounding = true;
 
             root.Margin = new Thickness(24);
-            root.FlowDirection = FlowDirection.RightToLeft;
             Content = root;
-            ShowNameStep();
+            ShowNameStep("AI Apps");
+
+            Loaded += delegate
+            {
+                if (nameBox != null) { nameBox.Focus(); nameBox.SelectAll(); }
+            };
+            KeyDown += delegate(object s, KeyEventArgs e)
+            {
+                if (e.Key == Key.Enter && nameBox != null) Create();
+            };
         }
 
         void Header(string title, string text)
         {
             root.Children.Clear();
+            root.FlowDirection = L.Flow;
             FrameworkElement logo = Brand.Logo(56);
             logo.HorizontalAlignment = HorizontalAlignment.Left;
             root.Children.Add(logo);
@@ -110,24 +119,45 @@ namespace TaskbarStack
             root.Children.Add(p);
         }
 
-        void Footer()
+        void Footer(bool languageSwitch)
         {
             Border line = Ui.Separator();
             line.Margin = new Thickness(0, 20, 0, 12);
             root.Children.Add(line);
-            root.Children.Add(Brand.DeveloperLine());
+
+            DockPanel dp = new DockPanel();
+            dp.LastChildFill = false;
+            FrameworkElement dev = Brand.DeveloperLine();
+            DockPanel.SetDock(dev, Dock.Left);
+            dp.Children.Add(dev);
+            if (languageSwitch)
+            {
+                // Offers the other language; the choice is remembered for every shortcut.
+                TextBlock other = Ui.Label(L.IsArabic ? "English" : "العربية", 12, Ui.Accent);
+                other.TextDecorations = TextDecorations.Underline;
+                other.Cursor = Cursors.Hand;
+                Ui.Clickable(other, delegate
+                {
+                    string typed = nameBox == null ? "AI Apps" : nameBox.Text;
+                    L.Set(L.IsArabic ? "en" : "ar");
+                    ShowNameStep(typed);
+                    nameBox.Focus();
+                });
+                DockPanel.SetDock(other, Dock.Right);
+                dp.Children.Add(other);
+            }
+            root.Children.Add(dp);
         }
 
-        void ShowNameStep()
+        void ShowNameStep(string initialName)
         {
-            Header("مرحباً بك في Taskbar Stack",
-                "اجمع تطبيقاتك في أيقونة واحدة على شريط المهام. اختر اسماً للاختصار، وسيتم إنشاؤه وإضافته لشريط المهام.");
+            Header(L.T("welcome_title"), L.T("welcome_text"));
 
-            TextBlock label = Ui.Label("اسم الاختصار", 13, Ui.Text);
+            TextBlock label = Ui.Label(L.T("shortcut_name"), 13, Ui.Text);
             label.Margin = new Thickness(0, 20, 0, 6);
             root.Children.Add(label);
 
-            nameBox = Ui.Input("AI Apps");
+            nameBox = Ui.Input(initialName);
             nameBox.Height = 36;
             nameBox.MaxLength = 40;
             root.Children.Add(nameBox);
@@ -138,17 +168,11 @@ namespace TaskbarStack
             status.MinHeight = 18;
             root.Children.Add(status);
 
-            Border go = Ui.TextButton("إنشاء وإضافة لشريط المهام", true, Create);
+            Border go = Ui.TextButton(L.T("create_pin"), true, Create);
             go.Height = 36;
             go.Margin = new Thickness(0, 12, 0, 0);
             root.Children.Add(go);
-            Footer();
-
-            Loaded += delegate { nameBox.Focus(); nameBox.SelectAll(); };
-            KeyDown += delegate(object s, KeyEventArgs e)
-            {
-                if (e.Key == Key.Enter && nameBox != null) Create();
-            };
+            Footer(true);
         }
 
         void Create()
@@ -157,19 +181,19 @@ namespace TaskbarStack
             string name = Installer.CleanName(nameBox.Text);
             if (name.Length == 0)
             {
-                status.Text = "اكتب اسماً للاختصار.";
+                status.Text = L.T("need_name");
                 return;
             }
             string dest = Installer.ExeFor(name);
             if (File.Exists(dest))
             {
-                status.Text = "يوجد اختصار بهذا الاسم. اختر اسماً آخر.";
+                status.Text = L.T("name_exists");
                 return;
             }
 
             working = true;
             nameBox.IsEnabled = false;
-            status.Text = "جاري إنشاء الاختصار وإضافته لشريط المهام…";
+            status.Text = L.T("creating");
             Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
             {
                 try
@@ -180,7 +204,7 @@ namespace TaskbarStack
                 {
                     working = false;
                     nameBox.IsEnabled = true;
-                    status.Text = "تعذّر إنشاء الاختصار: " + ex.Message;
+                    status.Text = L.T("create_failed") + ex.Message;
                     return;
                 }
 
@@ -200,28 +224,25 @@ namespace TaskbarStack
         void ShowManualStep(string name, string dest)
         {
             nameBox = null;
-            Header("بقيت خطوة واحدة",
-                "تم إنشاء \"" + name + "\"، لكن ويندوز منع إضافته لشريط المهام تلقائياً.\n\n" +
-                "اضغط \"افتح مكان الملف\"، ثم اضغط على الملف المحدد بالزر الأيمن واختر Pin to taskbar " +
-                "(في ويندوز 11 اختر Show more options أولاً). بعدها اضغط \"متابعة\" لاختيار تطبيقاتك.");
+            Header(L.T("one_step_title"), string.Format(L.T("manual_text"), name));
 
             DockPanel buttons = new DockPanel();
             buttons.LastChildFill = false;
             buttons.Margin = new Thickness(0, 20, 0, 0);
-            Border open = Ui.TextButton("افتح مكان الملف", true, delegate
+            Border open = Ui.TextButton(L.T("open_location"), true, delegate
             {
                 try { Process.Start("explorer.exe", "/select,\"" + dest + "\""); } catch { }
             });
             open.Height = 36;
             DockPanel.SetDock(open, Dock.Left);
             buttons.Children.Add(open);
-            Border next = Ui.TextButton("متابعة", false, delegate { OpenGroup(dest); Close(); });
+            Border next = Ui.TextButton(L.T("continue"), false, delegate { OpenGroup(dest); Close(); });
             next.Height = 36;
             next.Margin = new Thickness(8, 0, 0, 0);
             DockPanel.SetDock(next, Dock.Left);
             buttons.Children.Add(next);
             root.Children.Add(buttons);
-            Footer();
+            Footer(false);
         }
 
         static void OpenGroup(string dest)
@@ -234,7 +255,7 @@ namespace TaskbarStack
     {
         public AboutWindow()
         {
-            Title = "حول التطبيق";
+            Title = L.T("about_title");
             Width = 380;
             SizeToContent = SizeToContent.Height;
             Background = Ui.Card;
@@ -247,7 +268,7 @@ namespace TaskbarStack
 
             StackPanel sp = new StackPanel();
             sp.Margin = new Thickness(24);
-            sp.FlowDirection = FlowDirection.RightToLeft;
+            sp.FlowDirection = L.Flow;
 
             FrameworkElement logo = Brand.Logo(48);
             logo.HorizontalAlignment = HorizontalAlignment.Left;
@@ -257,16 +278,16 @@ namespace TaskbarStack
             name.FontWeight = FontWeights.SemiBold;
             name.Margin = new Thickness(0, 14, 0, 2);
             sp.Children.Add(name);
-            sp.Children.Add(Ui.Label("الإصدار " + AppInfo.VersionText, 12, Ui.Dim));
+            sp.Children.Add(Ui.Label(L.T("version") + AppInfo.VersionText, 12, Ui.Dim));
 
-            TextBlock about = Ui.Label("أيقونة واحدة في شريط المهام تجمع التطبيقات التي تختارها.", 13, Ui.Text);
+            TextBlock about = Ui.Label(L.T("about_text"), 13, Ui.Text);
             about.TextWrapping = TextWrapping.Wrap;
             about.Margin = new Thickness(0, 14, 0, 14);
             sp.Children.Add(about);
 
             sp.Children.Add(Brand.DeveloperLine());
 
-            Border close = Ui.TextButton("إغلاق", false, delegate { Close(); });
+            Border close = Ui.TextButton(L.T("close"), false, delegate { Close(); });
             close.HorizontalAlignment = HorizontalAlignment.Right;
             close.Margin = new Thickness(0, 20, 0, 0);
             sp.Children.Add(close);
