@@ -106,5 +106,3 @@ The program is in `C:\Program Files\AppsStacker`, each group's shortcut program 
 ## Developer
 
 Developed by **Amjad Alsulaimani** — [github.com/amjadss](https://github.com/amjadss)
-
-The developer and version details also appear inside the app under ⋯, then **About**.
