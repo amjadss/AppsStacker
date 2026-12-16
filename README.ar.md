@@ -107,8 +107,5 @@
 
 ## المطور
 
-تطوير: **أمجد السليماني** (Amjad Alsulaimani) — [github.com/amjadss](https://github.com/amjadss)
-
-معلومات المطور والإصدار تظهر أيضاً داخل التطبيق من قائمة ⋯ ثم **حول التطبيق**.
-
+تطوير: **أمجد السليماني** — [github.com/amjadss](https://github.com/amjadss)
 </div>
